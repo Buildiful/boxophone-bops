@@ -1,0 +1,34 @@
+# Boxophone Battles
+
+Play falling piano notes, challenge your timing and finish each melody with the highest score you can. Built by Buildiful®.
+
+## Play
+
+Choose a song and speed, then select Play. After a five-beat count-in, play each note as it reaches the white line. A matching note held early can count once at the line; release and play again for repeated notes. The round lasts for the selected melody, not a fixed time limit.
+
+- Computer keyboard: A–G play natural notes. Hold `=` for sharp or `-` for flat. Digits 1–7 select octaves; `[` and `]` shift octave. Space sustains notes.
+- Mouse or touch: tap or drag across the piano keys. Multiple independent contacts are supported.
+- MIDI: connect a compatible controller in a supported browser on HTTPS or localhost. Independent octave ranges for two controllers are optional.
+- Score starts at 100; each late, missed or wrong note deducts 0.3, rounded to a whole number and capped at 99 if any mistake occurs. The perfect window is ±190 ms; late hits are accepted up to 420 ms after the target. An early-held matching note is judged at the line and cannot score twice. The game clock pauses while the document is hidden.
+
+## Run locally
+
+No build step, dependencies, accounts or external recordings are required. From this directory:
+
+```sh
+python3 -m http.server 8000
+```
+
+Open `http://localhost:8000/`. For publication, place this directory's contents at the root of the `boxophone-battles` GitHub Pages repository and enable Pages. The game uses local static assets and the original procedural piano engine from Boxophone.
+
+## Songs and licensing
+
+Eleven simplified single-line arrangements of public-domain melodies are included. Some are familiar themes or refrains rather than the complete original multi-section composition. See [SONGS.md](SONGS.md) for credits. Source code and original note charts are MIT-licensed; official branding is excluded as described in [TRADEMARKS.md](TRADEMARKS.md).
+
+## Analytics and privacy
+
+Buildiful Analytics v2.1.0 is included unchanged. Only allowlisted basic feature events are used; no song selections, scores, note inputs or controller identifiers are attached. The analytics module is disabled on localhost and nonofficial hosts. The Privacy link is always available. See [ANALYTICS.md](ANALYTICS.md) and [privacy.html](privacy.html). Google Analytics property settings and applicable regional policies still require independent review by the maintainer.
+
+## Tests
+
+Run `node tests/battle-test.cjs` and `node tests/analytics-test.cjs`. Manual checks: touch and MIDI input, audio volume and release, all songs, retry and end, screen sizes, and the deployed consent experience.
