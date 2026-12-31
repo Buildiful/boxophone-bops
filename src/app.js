@@ -1,14 +1,14 @@
-/* Boxophone Battles — local game, shared Boxophone piano and input mappings. */
+/* Boxophone Bops — local game, shared Boxophone piano and input mappings. */
 (() => {
   'use strict';
   const $=id=>document.getElementById(id);
-  const {Battle,name,LOOKAHEAD}=window.BattleModel, songs=window.BattleSongs;
+  const {Round,name,LOOKAHEAD}=window.BopsModel, songs=window.BopsSongs;
   const pitch=['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'];
   const natural={KeyC:0,KeyD:2,KeyE:4,KeyF:5,KeyG:7,KeyA:9,KeyB:11};
   const accidental={Minus:-1,NumpadSubtract:-1,Equal:1,NumpadAdd:1};
   const engine=new window.BoxophoneAudio();
   const held=new Map(), active=new Set(), pointerNotes=new Map(), modifiers=new Map(), sustainSources=new Set();
-  let octave=4, battle=null, startAt=0, clock=null, pausedAt=null, phase='ready', midi=null, starting=false, launchId=0;
+  let octave=4, round=null, startAt=0, clock=null, pausedAt=null, phase='ready', midi=null, starting=false, launchId=0;
   let lastFeedback='', lastProgress=-1, lastTime='', lastScore=-1, lastStreak=-1, noteNodes=new Map();
   const track=event=>window.BuildifulAnalytics?.track(event);
   const selected=()=>songs.find(s=>s.id===$('song').value)||songs[0];
@@ -33,13 +33,13 @@
   function noteOn(note,velocity,source){
     if(!Number.isInteger(note)||note<21||note>127||held.has(source))return;
     held.set(source,note);
-    if(phase==='running'&&pausedAt===null)battle.press(note,source,elapsed());
+    if(phase==='running'&&pausedAt===null)round.press(note,source,elapsed());
     if(!active.has(note))soundOn(note,velocity);
     else if([...held.values()].filter(n=>n===note).length===1)soundOn(note,velocity); // re-articulate a sustained note
     updateKeys();
   }
   function noteOff(source){
-    if(!held.has(source))return;const n=held.get(source);held.delete(source);battle?.release(source);
+    if(!held.has(source))return;const n=held.get(source);held.delete(source);round?.release(source);
     if(![...held.values()].includes(n)&&!sustainSources.size)soundOff(n);
     updateKeys();
   }
@@ -49,7 +49,7 @@
     updateKeys();
   }
   function allOff(){
-    held.clear();pointerNotes.clear();modifiers.clear();sustainSources.clear();active.clear();battle?.releaseAll();audioSafe(()=>engine.allNotesOff());updateKeys();
+    held.clear();pointerNotes.clear();modifiers.clear();sustainSources.clear();active.clear();round?.releaseAll();audioSafe(()=>engine.allNotesOff());updateKeys();
   }
   function renderKeys(){
     const el=$('keybed');el.replaceChildren();const compact=matchMedia('(max-width:680px)').matches;
@@ -118,9 +118,9 @@
   }
   function clearFalling(){noteNodes.clear();$('falling').replaceChildren();}
   function renderNotes(t){
-    if(t<battle.countdownEnd)return;
+    if(t<round.countdownEnd)return;
     const lookahead=LOOKAHEAD, visible=new Set();
-    for(const ev of battle.events){
+    for(const ev of round.events){
       const dt=ev.at-t;if(dt>lookahead||dt< -650)continue;
       visible.add(ev.id);let el=noteNodes.get(ev.id);
       if(!el){el=document.createElement('div');el.className='fall-note';el.textContent=name(ev.midi);el.style.left=((ev.midi%12+.5)/12*100)+'%';$('falling').append(el);noteNodes.set(ev.id,el);}
@@ -130,35 +130,35 @@
     for(const [id,el] of noteNodes){if(!visible.has(id)){el.remove();noteNodes.delete(id);}}
   }
   function hud(t){
-    if(lastScore!==battle.score){lastScore=battle.score;$('score').textContent=lastScore;}
-    if(lastStreak!==battle.streak){lastStreak=battle.streak;$('streak').textContent=lastStreak;}
-    const time=fmt(battle.endAt-Math.max(t,battle.leadIn));if(time!==lastTime){lastTime=time;$('time').textContent=time;}
-    const progress=Math.floor(100*Math.max(0,Math.min(1,(t-battle.leadIn)/(battle.endAt-battle.leadIn))));if(progress!==lastProgress){lastProgress=progress;$('progressFill').style.width=progress+'%';$('progress').setAttribute('aria-valuenow',String(progress));}
-    const fb=battle.feedback;let label='',type='';
-    if(t<battle.countdownEnd){type='countdown';label=String(Math.min(5,Math.max(1,Math.ceil((battle.countdownEnd-t)/battle.beatMs))));}
+    if(lastScore!==round.score){lastScore=round.score;$('score').textContent=lastScore;}
+    if(lastStreak!==round.streak){lastStreak=round.streak;$('streak').textContent=lastStreak;}
+    const time=fmt(round.endAt-Math.max(t,round.leadIn));if(time!==lastTime){lastTime=time;$('time').textContent=time;}
+    const progress=Math.floor(100*Math.max(0,Math.min(1,(t-round.leadIn)/(round.endAt-round.leadIn))));if(progress!==lastProgress){lastProgress=progress;$('progressFill').style.width=progress+'%';$('progress').setAttribute('aria-valuenow',String(progress));}
+    const fb=round.feedback;let label='',type='';
+    if(t<round.countdownEnd){type='countdown';label=String(Math.min(5,Math.max(1,Math.ceil((round.countdownEnd-t)/round.beatMs))));}
     else if(fb&&t-fb.at<850){type=fb.type;label={perfect:'PERFECT',late:'LATE',wrong:'WRONG NOTE',miss:'MISSED'}[type];}
     if(lastFeedback!==label){lastFeedback=label;$('feedback').textContent=label;$('feedback').dataset.type=type;}
   }
   function tick(){
     if(phase!=='running'||pausedAt!==null)return;
-    const t=elapsed();battle.tick(t);renderNotes(t);hud(t);if(battle.finished)finish();
+    const t=elapsed();round.tick(t);renderNotes(t);hud(t);if(round.finished)finish();
   }
   function stopClock(){clearInterval(clock);clock=null;pausedAt=null;}
   function controls(running){$('song').disabled=running;$('speed').disabled=running;$('start').hidden=running;$('stop').hidden=!running;}
   function ready(){
-    launchId++;starting=false;stopClock();allOff();battle=null;phase='ready';clearFalling();$('result').hidden=true;$('message').hidden=false;$('feedback').textContent='';$('score').textContent='100';$('streak').textContent='0';$('time').textContent=fmt(selected().totalBeats*60000/(selected().bpm*speed()));$('progressFill').style.width='0%';$('progress').setAttribute('aria-valuenow','0');controls(false);$('start').disabled=false;
+    launchId++;starting=false;stopClock();allOff();round=null;phase='ready';clearFalling();$('result').hidden=true;$('message').hidden=false;$('feedback').textContent='';$('score').textContent='100';$('streak').textContent='0';$('time').textContent=fmt(selected().totalBeats*60000/(selected().bpm*speed()));$('progressFill').style.width='0%';$('progress').setAttribute('aria-valuenow','0');controls(false);$('start').disabled=false;
   }
   async function start(retry=false){
     if(starting||phase==='running')return;starting=true;const id=++launchId;$('start').disabled=true;$('audioStatus').hidden=true;
     try{await engine.unlock();}catch(err){audioError(err);}
     if(id!==launchId)return;starting=false;$('start').disabled=false;allOff();stopClock();clearFalling();setOctave(4,false);
-    battle=new Battle(selected(),speed());phase='running';startAt=performance.now();lastScore=-1;lastStreak=-1;lastTime='';lastFeedback='';lastProgress=-1;
+    round=new Round(selected(),speed());phase='running';startAt=performance.now();lastScore=-1;lastStreak=-1;lastTime='';lastFeedback='';lastProgress=-1;
     $('result').hidden=true;$('message').hidden=true;controls(true);document.activeElement?.blur();track(retry?'battle_retry':'battle_start');if(retry)track('battle_start');
     tick();clock=setInterval(tick,1000/30);
   }
   function finish(){
-    if(phase!=='running')return;phase='result';stopClock();allOff();clearFalling();controls(false);$('feedback').textContent='';$('time').textContent='0:00';$('progressFill').style.width='100%';$('progress').setAttribute('aria-valuenow','100');$('resultScore').textContent=battle.score;
-    for(const key of ['perfect','late','miss','wrong'])$(key+'Count').textContent=battle.stats[key];$('result').hidden=false;track('battle_complete');
+    if(phase!=='running')return;phase='result';stopClock();allOff();clearFalling();controls(false);$('feedback').textContent='';$('time').textContent='0:00';$('progressFill').style.width='100%';$('progress').setAttribute('aria-valuenow','100');$('resultScore').textContent=round.score;
+    for(const key of ['perfect','late','miss','wrong'])$(key+'Count').textContent=round.stats[key];$('result').hidden=false;track('battle_complete');
   }
   for(const song of songs)$('song').add(new Option(song.title,song.id));
   $('song').addEventListener('change',ready);$('speed').addEventListener('change',ready);$('start').addEventListener('click',()=>start());$('stop').addEventListener('click',ready);$('retry').addEventListener('click',()=>start(true));$('choose').addEventListener('click',()=>{ready();$('song').focus();});

@@ -3,7 +3,7 @@
   'use strict';
   const PERFECT=190, LATE=420, LOOKAHEAD=2400;
   const name=n=>['C','C♯','D','D♯','E','F','F♯','G','G♯','A','A♯','B'][n%12]+(Math.floor(n/12)-1);
-  class Battle {
+  class Round {
     constructor(song,speed=1){
       this.song=song;this.beatMs=60000/(song.bpm*speed);this.countdownEnd=5*this.beatMs;this.leadIn=this.countdownEnd+LOOKAHEAD;this.endAt=this.leadIn+song.totalBeats*this.beatMs;
       this.events=song.notes.map((n,i)=>({...n,id:i,at:this.leadIn+n.beat*this.beatMs,duration:n.beats*this.beatMs,judgment:null}));
@@ -40,5 +40,5 @@
     release(source){this.held.delete(source);}
     releaseAll(){this.held.clear();}
   }
-  window.BattleModel={Battle,name,PERFECT,LATE,LOOKAHEAD};
+  window.BopsModel={Round,name,PERFECT,LATE,LOOKAHEAD};
 })();

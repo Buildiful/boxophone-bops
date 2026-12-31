@@ -16,7 +16,7 @@
     }
     return {id,title,credit,bpm,notes,totalBeats:beat};
   };
-  window.BattleSongs=[
+  window.BopsSongs=[
     song('twinkle','Twinkle Twinkle Little Star','Traditional French melody',56,`
       C4 C4 G4 G4 A4 A4 G4:2 F4 F4 E4 E4 D4 D4 C4:2
       G4 G4 F4 F4 E4 E4 D4:2 G4 G4 F4 F4 E4 E4 D4:2
@@ -60,6 +60,25 @@
       G4 E4 E4:2 F4 D4 D4:2 C4 D4 E4 F4 G4 G4 G4:2
       G4 E4 E4:2 F4 D4 D4:2 C4 E4 G4 G4 C4:4
       D4 D4 D4 D4 D4 E4 F4:2 E4 E4 E4 E4 E4 F4 G4:2
-      G4 E4 E4:2 F4 D4 D4:2 C4 E4 G4 G4 C4:4`)
+      G4 E4 E4:2 F4 D4 D4:2 C4 E4 G4 G4 C4:4`),
+    song('auld-lang-syne','Auld Lang Syne','Traditional Scottish melody · preferred F-major version',76,`
+      C4
+      F4:1.5 F4:0.5 F4 A4
+      G4:1.5 F4:0.5 G4 A4
+      F4:1.5 F4:0.5 A4 C5
+      D5:3 D5
+      C5:1.5 A4:0.5 A4 F4
+      G4:1.5 F4:0.5 G4 A4
+      F4:1.5 D4:0.5 D4 C4
+      F4:3
+      D5
+      C5:1.5 A4:0.5 A4 F4
+      G4:1.5 F4:0.5 G4 D5
+      C5:1.5 A4:0.5 A4 C5
+      D5:3 D5
+      C5:1.5 A4:0.5 A4 F4
+      G4:1.5 F4:0.5 G4 A4:0.5 G4:0.5
+      F4:1.5 D4:0.5 D4 C4
+      F4:3`)
   ];
 })();
