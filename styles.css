@@ -38,3 +38,9 @@ body{background:var(--bg)}[hidden]{display:none!important}button,select,input{fo
 @media (max-height:560px) and (orientation:landscape){.header-inner{padding-top:8px;padding-bottom:8px}.brand img{height:29px}.game-main{padding-top:6px}.setup{padding:6px 10px;margin-bottom:6px}.setup label{font-size:12px}.setup select,.setup button{min-height:38px;padding:4px 10px}.arena{height:clamp(125px,calc(100dvh - 320px),240px)}.hud{margin-bottom:5px}.hud strong{font-size:20px}.progress{margin:5px 0}.control-bar{margin-bottom:5px;gap:5px}.keybed{height:95px}}
 
 @media (max-height:560px) and (orientation:landscape){.arena-feedback[data-type=countdown]{font-size:clamp(50px,18vh,86px)}}
+
+/* Shared World navigation, outside the piano and timed play surface. */
+.world-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:8px 14px;margin:12px 0 0}
+.world-link{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:8px 20px;border-radius:12px;text-decoration:none}
+.world-link:hover{text-decoration:underline}
+#worldStatus{font-size:15px;color:var(--muted)}

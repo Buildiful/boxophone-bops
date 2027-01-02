@@ -9,7 +9,30 @@
   const engine=new window.BoxophoneAudio();
   const held=new Map(), active=new Set(), pointerNotes=new Map(), modifiers=new Map(), sustainSources=new Set();
   let octave=4, round=null, startAt=0, clock=null, pausedAt=null, phase='ready', midi=null, starting=false, launchId=0;
+  let roundSpeed=1;
   let lastFeedback='', lastProgress=-1, lastTime='', lastScore=-1, lastStreak=-1, noteNodes=new Map();
+  const world=window.BopsWorld?.createAdapter(window.BuildifulWorld);
+  let pendingWorld=Promise.resolve(), worldBusy=false, worldRequest=0;
+  function saveWorld(action,ok){
+    const request=++worldRequest;
+    worldBusy=true;$('worldStatus').textContent='Saving to your World…';
+    pendingWorld=pendingWorld.then(()=>{
+      if(!world)throw Error('Buildiful® World unavailable.');
+      return action(world);
+    }).then(result=>{
+      if(request===worldRequest)$('worldStatus').textContent=result?ok:'No score saved';
+    }).catch(()=>{
+      if(request===worldRequest)$('worldStatus').textContent='World save unavailable';
+    }).finally(()=>{if(request===worldRequest)worldBusy=false;});
+    return pendingWorld;
+  }
+  $('worldLink').addEventListener('click',async event=>{
+    if(!worldBusy||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    event.preventDefault();
+    // Await the queued start/result write before same-tab navigation.
+    do {await pendingWorld;} while(worldBusy);
+    window.location.assign($('worldLink').href);
+  });
   const track=event=>window.BuildifulAnalytics?.track(event);
   const selected=()=>songs.find(s=>s.id===$('song').value)||songs[0];
   const speed=()=>Number($('speed').value)||1;
@@ -152,13 +175,16 @@
     if(starting||phase==='running')return;starting=true;const id=++launchId;$('start').disabled=true;$('audioStatus').hidden=true;
     try{await engine.unlock();}catch(err){audioError(err);}
     if(id!==launchId)return;starting=false;$('start').disabled=false;allOff();stopClock();clearFalling();setOctave(4,false);
-    round=new Round(selected(),speed());phase='running';startAt=performance.now();lastScore=-1;lastStreak=-1;lastTime='';lastFeedback='';lastProgress=-1;
+    roundSpeed=speed();round=new Round(selected(),roundSpeed);phase='running';startAt=performance.now();lastScore=-1;lastStreak=-1;lastTime='';lastFeedback='';lastProgress=-1;
     $('result').hidden=true;$('message').hidden=true;controls(true);document.activeElement?.blur();track(retry?'battle_retry':'battle_start');if(retry)track('battle_start');
+    saveWorld(w=>w.start(),'Play recorded in your World');
     tick();clock=setInterval(tick,1000/30);
   }
   function finish(){
     if(phase!=='running')return;phase='result';stopClock();allOff();clearFalling();controls(false);$('feedback').textContent='';$('time').textContent='0:00';$('progressFill').style.width='100%';$('progress').setAttribute('aria-valuenow','100');$('resultScore').textContent=round.score;
     for(const key of ['perfect','late','miss','wrong'])$(key+'Count').textContent=round.stats[key];$('result').hidden=false;track('battle_complete');
+    const completed=round,completedSpeed=roundSpeed;
+    saveWorld(w=>w.complete(completed,completedSpeed),'Saved to your World');
   }
   for(const song of songs)$('song').add(new Option(song.title,song.id));
   $('song').addEventListener('change',ready);$('speed').addEventListener('change',ready);$('start').addEventListener('click',()=>start());$('stop').addEventListener('click',ready);$('retry').addEventListener('click',()=>start(true));$('choose').addEventListener('click',()=>{ready();$('song').focus();});

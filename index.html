@@ -18,7 +18,9 @@
   <script defer src="./src/midi.js"></script>
   <script defer src="./src/songs.js?v=1.0.1&amp;chart=2"></script>
   <script defer src="./src/round.js"></script>
-  <script defer src="./src/app.js"></script>
+  <script defer src="./js/world-sdk.js"></script>
+  <script defer src="./js/world-progress.js"></script>
+  <script defer src="./src/app.js?v=1.0.2"></script>
 </head>
 <body>
 <div class="page">
@@ -58,12 +60,16 @@
       <div id="keybed" class="keybed" role="group" aria-label="Piano keyboard"></div>
       <p class="audio-status" id="audioStatus" role="status" hidden></p>
     </section>
+    <div class="world-row">
+      <a id="worldLink" class="outline world-link" href="https://buildiful.github.io/world/">Your World</a>
+      <span id="worldStatus" role="status" aria-live="polite"></span>
+    </div>
     <div class="extras">
       <details class="panel help"><summary>How to play</summary><p>Play each falling note when it reaches the white line. A correct note held early counts when it reaches the line. Release and play again for repeated notes.</p><p><strong>Computer keyboard:</strong> <kbd>A</kbd>–<kbd>G</kbd> play notes. <kbd>1</kbd>–<kbd>7</kbd> select an octave; <kbd>[</kbd> / <kbd>]</kbd> shift octave. Hold <kbd>=</kbd> for sharp or <kbd>-</kbd> for flat. Hold <kbd>Space</kbd> to sustain.</p><p>Tap or drag on the piano, or connect a MIDI controller. Late, missed and wrong notes reduce your score.</p></details>
       <details class="panel midi"><summary>MIDI Controller</summary><button class="outline" id="connectMidi" type="button">Connect MIDI</button><p id="midiStatus" role="status">Not connected</p><label class="checkbox"><input id="splitMidi" type="checkbox"> Independent octave ranges</label><div class="midi-ranges"><label>Low <select id="lowOctave"></select></label><label>High <select id="highOctave"></select></label><button id="swapMidi" class="outline" type="button">Swap</button></div></details>
     </div>
   </main>
-  <footer class="footer"><div class="footer-inner"><span>Built by <a href="https://buildiful.com/">Buildiful®</a></span><nav class="footer-links" aria-label="Footer"><a href="https://buildiful.github.io/">More Tools</a><a href="./privacy.html">Privacy</a><span>v1.0.1</span><a href="https://github.com/Buildiful/boxophone-bops">GitHub</a></nav></div></footer>
+  <footer class="footer"><div class="footer-inner"><span>Built by <a href="https://buildiful.com/">Buildiful®</a></span><nav class="footer-links" aria-label="Footer"><a href="https://buildiful.github.io/">Buildiful® 365</a><a href="./privacy.html">Privacy</a><span>v1.0.2</span><a href="https://github.com/Buildiful/boxophone-bops">GitHub</a></nav></div></footer>
 </div>
 <div id="analyticsConsentRoot"></div>
 </body>
